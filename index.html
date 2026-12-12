@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ultimate Manager | Business Simulation</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#26364e;--text:#edf3fb;--muted:#9aabc2;--cyan:#55d6c2;--blue:#7aa8ff;--gold:#f4c66a;--red:#ff7e86;--green:#7ed9a8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#1a3150 0,#0b1220 38%);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button{font:inherit;cursor:pointer;border:0} .shell{max-width:1220px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),#5289ff);display:grid;place-items:center;color:#071522;font-weight:900;font-size:20px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:800}.brand h1{font-size:18px;margin:0}.header-right{color:var(--muted);font-size:12px;text-align:right}
+.hero{display:grid;grid-template-columns:1.35fr .65fr;gap:18px;margin-bottom:18px}.card{background:linear-gradient(145deg,rgba(23,36,58,.97),rgba(16,27,44,.97));border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 40px #0002}
+.hero h2{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:8px 0 12px;letter-spacing:-1.2px}.hero p{color:var(--muted);max-width:680px;margin:0 0 18px}.pill{display:inline-flex;padding:5px 10px;border:1px solid #3d6471;border-radius:99px;color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.8px}
+.primary{background:linear-gradient(90deg,#54d8c1,#78a9ff);color:#071522;padding:12px 18px;border-radius:11px;font-weight:850}.secondary{background:#24354d;color:var(--text);padding:10px 14px;border-radius:10px;border:1px solid #344963}.hero-stat{display:flex;flex-direction:column;justify-content:space-between}.hero-stat .big{font-size:44px;font-weight:850;letter-spacing:-2px}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
+.dashboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.metric{background:#111d30;border:1px solid var(--line);border-radius:14px;padding:14px}.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.metric strong{font-size:26px;display:block;margin:4px 0}.meter{height:6px;background:#26364e;border-radius:9px;overflow:hidden}.meter span{height:100%;display:block;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:9px;transition:width .35s}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:18px}.side h3,.main h3{margin:0 0 12px;font-size:15px}.stage{width:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:12px;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:12px;margin:5px 0}.stage .num{width:28px;height:28px;border-radius:9px;background:#26364e;display:grid;place-items:center;font-weight:800}.stage.active{background:#1a3041;border-color:#35616a;color:var(--text)}.stage.done .num{background:#1d584d;color:#a8ffe0}.stage small{display:block;color:var(--muted);font-size:11px}.main{min-height:480px}.tag{color:var(--cyan);font-size:11px;font-weight:850;letter-spacing:1.4px;text-transform:uppercase}.scenario-title{font-size:25px;margin:6px 0}.scenario-desc{color:var(--muted);margin:0 0 18px}.brief{background:#0d1929;border:1px solid #263a53;border-radius:13px;padding:14px;margin:14px 0}.brief b{color:var(--gold)}.choices{display:grid;gap:10px}.progress-wrap{margin:10px 0 18px}.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:7px}.progress-track{height:8px;background:#26364e;border-radius:99px;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:99px;transition:width .55s cubic-bezier(.2,.8,.2,1)}.choice{display:block;width:100%;text-align:left;background:#182840;border:1px solid #2d415c;border-radius:13px;padding:15px;color:var(--text);transition:.18s}.choice:hover{border-color:var(--cyan);transform:translateY(-1px);background:#1b3048}.choice strong{display:block;margin-bottom:4px}.choice span{font-size:13px;color:var(--muted)}.choice:disabled{opacity:.5;cursor:default;transform:none}
+.game-enter{animation:riseIn .42s ease both}.feedback{animation:popIn .35s ease both;border-radius:13px;padding:16px;margin-top:14px;border:1px solid #37665e;background:#102b2b}.feedback h4{margin:0 0 5px;color:var(--green)}.feedback p{margin:5px 0;color:#d2e5e1}.feedback .theory{color:#a9c9ff;font-size:13px;border-top:1px solid #31504e;padding-top:10px;margin-top:10px}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.hidden{display:none!important}.score-ring{font-size:32px;font-weight:900;color:var(--cyan)}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.result-box{background:#0d1929;border:1px solid var(--line);border-radius:12px;padding:14px}.result-box strong{display:block;font-size:22px}.theory-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.theory-item{background:#0d1929;border:1px solid var(--line);padding:13px;border-radius:12px}.theory-item b{color:var(--blue)}@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes glow{0%,100%{box-shadow:0 0 0 0 #55d6c200}50%{box-shadow:0 0 0 5px #55d6c21c}}.choice:focus-visible,.primary:focus-visible,.secondary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.primary{transition:transform .18s,filter .18s}.primary:hover{transform:translateY(-2px);filter:brightness(1.06)}.stage{transition:background .2s,border-color .2s} .metric{transition:transform .25s,border-color .25s}.metric:hover{transform:translateY(-2px);border-color:#3d6471}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}footer{text-align:center;color:#71849d;font-size:11px;padding:22px}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.dashboard{grid-template-columns:repeat(2,1fr)}.side{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}.side h3{grid-column:1/-1}.stage{margin:0}.theory-list{grid-template-columns:1fr}}
+@media(max-width:450px){.shell{padding:13px}.dashboard{gap:7px}.metric{padding:10px}.metric strong{font-size:22px}.card{padding:16px}.result-grid{grid-template-columns:1fr}}
+
+/* Professional polish */
+:root{--bg:#08111f;--panel:#101d30;--panel2:#15243a;--line:#293c56;--text:#f3f7fc;--muted:#a8b7ca;--cyan:#66e0cc;--blue:#8bb4ff;--gold:#f3cb78;--red:#ff8c94;--green:#83e0b1}
+body{background:radial-gradient(ellipse at 12% -10%,rgba(72,126,173,.22),transparent 36%),radial-gradient(ellipse at 100% 5%,rgba(57,187,170,.12),transparent 30%),#08111f;letter-spacing:.01em}
+.shell{max-width:1280px;padding:clamp(14px,2.5vw,30px)}
+header{padding:4px 2px 17px;border-bottom:1px solid rgba(151,178,210,.13)}
+.logo{box-shadow:0 8px 24px rgba(82,137,255,.22);border:1px solid rgba(255,255,255,.18)}
+.brand h1{font-size:17px;letter-spacing:.08em}.header-right{line-height:1.7;letter-spacing:.06em}
+.card{background:linear-gradient(145deg,rgba(20,34,55,.97),rgba(13,25,42,.98));border:1px solid rgba(139,174,214,.18);box-shadow:0 18px 48px rgba(0,0,0,.18);backdrop-filter:blur(10px)}
+.hero{gap:16px}.hero> .card:first-child{position:relative;overflow:hidden}
+.hero> .card:first-child:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-105px;bottom:-145px;border:1px solid rgba(102,224,204,.18);box-shadow:0 0 0 24px rgba(102,224,204,.025),0 0 0 50px rgba(102,224,204,.02);pointer-events:none}
+.hero h2{max-width:720px;letter-spacing:-.045em}.hero p{line-height:1.75}
+.pill{background:rgba(102,224,204,.07);border-color:rgba(102,224,204,.32)}
+.primary{box-shadow:0 8px 22px rgba(84,216,193,.12);letter-spacing:.01em}
+.secondary{transition:background .18s,border-color .18s,transform .18s}.secondary:hover{background:#2a405d;border-color:#54708f;transform:translateY(-1px)}
+.dashboard{gap:14px}.metric{background:linear-gradient(145deg,#132239,#101b2d);border-color:rgba(139,174,214,.17);padding:16px}
+.metric-top{letter-spacing:.08em;font-weight:750;font-size:10px}.metric strong{font-variant-numeric:tabular-nums;font-size:29px}
+.meter{background:#263a54;height:7px}.meter span{box-shadow:0 0 12px rgba(102,224,204,.22)}
+.layout{align-items:start;gap:16px}.side{position:sticky;top:16px}
+.stage{padding:11px;border-radius:11px}.stage.active{box-shadow:inset 3px 0 0 var(--cyan);background:rgba(102,224,204,.08)}.stage .num{flex:0 0 29px}
+.main{min-height:520px}.tag{letter-spacing:.16em}.scenario-title{letter-spacing:-.035em;line-height:1.2}.scenario-desc{line-height:1.75;max-width:850px}
+.brief{background:rgba(7,17,30,.52);border-color:rgba(139,174,214,.18);line-height:1.65}
+.choices{gap:12px}.choice{position:relative;padding:17px 18px 17px 20px;background:linear-gradient(110deg,rgba(28,46,71,.92),rgba(22,39,62,.92));border-color:rgba(139,174,214,.2);line-height:1.55}
+.choice:before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:4px;background:transparent;transition:background .2s}.choice:hover:before{background:var(--cyan)}
+.choice strong{font-size:14px;letter-spacing:.005em}.choice span{line-height:1.55}
+.choice:focus-visible,.primary:focus-visible,.secondary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.feedback{box-shadow:0 10px 30px rgba(0,0,0,.12);line-height:1.7}.actions{align-items:center}
+.result-box{background:rgba(7,17,30,.48);border-color:rgba(139,174,214,.18)}.theory-item{background:rgba(7,17,30,.48);border-color:rgba(139,174,214,.17);line-height:1.65}
+footer{border-top:1px solid rgba(151,178,210,.1);margin-top:18px;line-height:1.7}
+@media(max-width:800px){.side{position:static}}
+@media(max-width:560px){header{align-items:flex-start}.header-right{font-size:10px}.hero h2{font-size:32px}.choice{padding:14px}.actions{flex-wrap:wrap}.actions .primary,.actions .secondary{flex:1}}
+
+
+/* Premium analytics dashboard */
+.analytics-panel{margin:0 0 18px;padding:20px 22px;background:linear-gradient(145deg,rgba(20,36,58,.98),rgba(10,23,39,.98))}
+.analytics-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.analytics-head h3{font-size:19px;margin:3px 0 2px;letter-spacing:-.03em}
+.analytics-head p{margin:0}
+.chart-chip{white-space:nowrap;border:1px solid rgba(102,224,204,.3);background:rgba(102,224,204,.08);color:var(--cyan);padding:7px 10px;border-radius:99px;font-size:10px;font-weight:850;letter-spacing:.08em}
+.chart-legend{display:flex;gap:17px;flex-wrap:wrap;margin:17px 0 13px;color:var(--muted);font-size:11px}
+.chart-legend span{display:flex;align-items:center;gap:6px}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot-profit{background:#69d9c7}.dot-product{background:#82aaff}.dot-morale{background:#c39bff}.dot-trust{background:#f1c36c}
+.kpi-chart{display:grid;gap:13px}
+.chart-row{display:grid;grid-template-columns:145px minmax(80px,1fr) 32px;gap:12px;align-items:center}
+.chart-label{font-size:12px;color:#dce7f5;font-weight:650}
+.chart-row b{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:#f3f7fc}
+.chart-track{height:14px;border-radius:99px;background:#263a54;overflow:hidden;box-shadow:inset 0 1px 3px #0005}
+.chart-bar{display:block;height:100%;border-radius:99px;width:0;transition:width .65s cubic-bezier(.2,.8,.2,1);position:relative}
+.chart-bar:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25));}
+.bar-profit{background:linear-gradient(90deg,#2aa995,#75ead4)}
+.bar-product{background:linear-gradient(90deg,#477fe2,#91b7ff)}
+.bar-morale{background:linear-gradient(90deg,#8d68d9,#c8aaff)}
+.bar-trust{background:linear-gradient(90deg,#bd8a35,#f5d184)}
+.chart-scale{display:flex;justify-content:space-between;margin:8px 44px 0 157px;color:#7287a2;font-size:10px}
+@media(max-width:560px){.analytics-panel{padding:16px}.analytics-head{flex-direction:column}.chart-row{grid-template-columns:105px minmax(55px,1fr) 27px;gap:8px}.chart-label{font-size:11px}.chart-scale{margin-left:113px;margin-right:35px}.chart-legend{gap:10px}}
+/* Executive dashboard upgrade */
+.dashboard{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric{position:relative;overflow:hidden}
+.metric:after{content:"";position:absolute;width:90px;height:90px;right:-42px;top:-45px;border-radius:50%;background:rgba(102,224,204,.055)}
+.metric strong{font-size:clamp(23px,2.2vw,30px)}
+.dashboard-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:4px 2px 10px}
+.dashboard-heading h3{margin:0;font-size:15px}.dashboard-heading span{font-size:11px;color:var(--muted)}
+.insight-strip{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin:0 0 18px}
+.insight-card{background:linear-gradient(145deg,rgba(20,34,55,.94),rgba(13,25,42,.98));border:1px solid rgba(139,174,214,.17);border-radius:14px;padding:13px 15px;min-width:0}
+.insight-card .label{font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:800}
+.insight-card strong{display:block;font-size:17px;margin:3px 0}
+.insight-card p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
+.quick-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.quick-actions button{font-size:12px}
+.top-action{background:#182840;color:var(--text);border:1px solid #344963;border-radius:9px;padding:8px 11px}
+.top-action:hover{border-color:var(--cyan)}
+.dashboard .metric strong{font-variant-numeric:tabular-nums}
+.metric .metric-foot{font-size:10px;color:var(--muted);margin-top:7px}
+.kpi-good{color:var(--green)!important}.kpi-watch{color:var(--gold)!important}.kpi-risk{color:var(--red)!important}
+.round-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.round-meta span{border:1px solid var(--line);background:#0d1929;border-radius:99px;padding:5px 9px;color:var(--muted);font-size:11px}
+.choice.selected{border-color:var(--cyan);background:#1b3b49}
+.choice .choice-hint{display:inline-block;margin-top:7px;color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.08em}
+.history-list{display:grid;gap:9px}
+.history-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:#0d1929;border:1px solid var(--line);padding:12px;border-radius:12px}
+.history-row .history-num{width:30px;height:30px;border-radius:9px;background:#203a4d;display:grid;place-items:center;color:var(--cyan);font-weight:800}
+.history-row b{font-size:13px}.history-row p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.history-row .quality{font-weight:850;color:var(--cyan);font-size:13px}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.achievement{border:1px solid var(--line);background:#0d1929;border-radius:12px;padding:13px}
+.achievement .emoji{font-size:22px}.achievement b{display:block;margin:4px 0;font-size:13px}.achievement p{margin:0;color:var(--muted);font-size:11px}
+#toast{position:fixed;right:20px;bottom:20px;z-index:20;max-width:320px;background:#173a3a;border:1px solid #39756b;color:#eafff8;border-radius:12px;padding:12px 16px;box-shadow:0 14px 35px #0005;display:none}
+@media(max-width:800px){.insight-strip{grid-template-columns:1fr 1fr}.insight-card:first-child{grid-column:1/-1}}
+@media(max-width:560px){.dashboard-heading{align-items:flex-start;flex-direction:column}.insight-strip{grid-template-columns:1fr}.insight-card:first-child{grid-column:auto}.achievement-grid{grid-template-columns:1fr}.history-row{grid-template-columns:30px 1fr}.history-row .quality{grid-column:2}}
+
+
+/* Immersive simulation effects */
+.sound-toggle{margin-top:7px;background:#182840;color:var(--text);border:1px solid #3a536f;border-radius:99px;padding:6px 10px;font-size:11px;cursor:pointer}
+.sound-toggle:hover{border-color:var(--cyan);background:#203a50}
+#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.fx-particle{position:absolute;left:var(--x);top:var(--y);font-size:var(--size);animation:particleBurst 1.15s cubic-bezier(.15,.7,.25,1) forwards;filter:drop-shadow(0 3px 8px #0005)}
+@keyframes particleBurst{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.15) rotate(var(--rot))}}
+@keyframes screenPulse{0%{box-shadow:0 0 0 0 #66e0cc00}35%{box-shadow:0 0 0 5px #66e0cc22}100%{box-shadow:0 0 0 0 #66e0cc00}}
+@keyframes metricPop{0%{transform:scale(1)}45%{transform:scale(1.075);border-color:var(--cyan)}100%{transform:scale(1)}}
+.metric.updated{animation:metricPop .55s ease}
+.choice.selected{animation:screenPulse .6s ease}
+.feedback{transform-origin:top center}
+.toast-show{animation:popIn .25s ease}
+.hero-stat .big{background:linear-gradient(90deg,var(--cyan),#fff,var(--blue));background-size:200% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:shimmer 4s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+#startBtn{position:relative;overflow:hidden}
+#startBtn:after{content:"";position:absolute;inset:-50% auto -50% -35%;width:25%;transform:rotate(20deg);background:#ffffff55;animation:buttonShine 4s ease-in-out infinite}
+@keyframes buttonShine{0%,65%{left:-35%}100%{left:130%}}
+@media(prefers-reduced-motion:reduce){.fx-particle,.hero-stat .big,#startBtn:after{animation:none!important}}
+
+
+.player-name-input{display:block;width:100%;max-width:440px;margin-top:6px;padding:12px 13px;border-radius:10px;border:1px solid #405875;background:#091626;color:var(--text);font:inherit;outline:none}
+.player-name-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #66e0cc20}
+.certificate{position:relative;overflow:hidden;text-align:center;background:linear-gradient(145deg,#f9f4e7,#fffdf7);color:#17283c;border:8px double #b9954b;border-radius:18px;padding:clamp(22px,5vw,48px);margin:18px 0;box-shadow:0 18px 45px #0003}
+.certificate:before,.certificate:after{content:"✦";position:absolute;color:#b9954b;font-size:30px}.certificate:before{top:14px;left:18px}.certificate:after{bottom:14px;right:18px}
+.certificate .cert-kicker{font-size:11px;letter-spacing:4px;color:#8b6b2f;font-weight:900}
+.certificate h2{font-family:Georgia,serif;font-size:clamp(27px,5vw,42px);color:#263b54;margin:12px 0}
+.certificate .cert-name{font-family:Georgia,serif;font-size:clamp(25px,5vw,38px);font-weight:bold;color:#9a742f;border-bottom:1px solid #c6ad7b;display:inline-block;padding:5px 18px 10px;min-width:60%}
+.certificate p{color:#40536a;line-height:1.7}.certificate .cert-score{font-size:24px;font-weight:900;color:#8b6b2f}
+.certificate .cert-footer{display:flex;justify-content:space-around;gap:18px;margin-top:28px;flex-wrap:wrap;font-size:11px;color:#52647a}
+.certificate .cert-footer span{border-top:1px solid #b9a477;padding:8px 20px 0;min-width:130px}
+@media print{body{background:white!important}.shell>header,.shell>.hero,.shell>.dashboard-heading,.shell>.dashboard,.shell>.insight-strip,.shell>.layout,.shell>footer,#toast,#fxLayer{display:none!important}#certificatePrint{display:block!important;position:absolute;inset:0;padding:20px;background:white}.certificate{box-shadow:none;page-break-inside:avoid}}
+
+
+/* Championship quiz upgrades */
+.problem-card{position:relative;overflow:hidden;border:1px solid #f3cb7855;background:linear-gradient(120deg,#312b2088,#0d1929cc);border-radius:15px;padding:16px;margin:14px 0;animation:problemReveal .65s ease both}
+.problem-card:before{content:"CASE STUDY / MANAGEMENT CHALLENGE";display:block;color:var(--gold);font-size:10px;font-weight:900;letter-spacing:.16em;margin-bottom:8px}
+.problem-card p{margin:0;line-height:1.7}
+@keyframes problemReveal{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+.choices .choice{animation:optionReveal .45s ease both}
+.choices .choice:nth-child(1){animation-delay:.08s}.choices .choice:nth-child(2){animation-delay:.16s}.choices .choice:nth-child(3){animation-delay:.24s}
+@keyframes optionReveal{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.choice.correct-answer{border-color:#7ee2ad;background:linear-gradient(100deg,#153e35,#183b42);box-shadow:0 0 0 2px #7ee2ad22}
+.choice.wrong-answer{border-color:#ff8c94;background:linear-gradient(100deg,#45242d,#302538)}
+.answer-banner{border-radius:13px;padding:13px 15px;margin-top:13px;font-weight:850;animation:popIn .35s ease both}
+.answer-banner.correct{background:#12392f;border:1px solid #4a9c79;color:#aaffd2}
+.answer-banner.incorrect{background:#40262d;border:1px solid #a65d68;color:#ffd0d3}
+.score-graph{display:grid;gap:9px;margin:12px 0 18px}
+.score-graph-row{display:grid;grid-template-columns:110px minmax(50px,1fr) 42px;gap:10px;align-items:center;font-size:12px}
+.score-graph-track{height:13px;background:#263a54;border-radius:99px;overflow:hidden}
+.score-graph-fill{height:100%;display:block;border-radius:99px;background:linear-gradient(90deg,#4f9eea,#7de2c8);animation:barGrow .8s ease both}
+@keyframes barGrow{from{width:0}to{width:var(--bar-width)}}
+.trophy-stage{text-align:center;padding:22px 14px;border:1px solid #b9954b66;border-radius:16px;background:radial-gradient(circle at 50% 0%,#6e552a44,transparent 65%),#17263a;animation:trophyReveal .9s ease both}
+.trophy-icon{font-size:64px;display:inline-block;filter:drop-shadow(0 0 18px #f4c66a66);animation:trophyFloat 2.2s ease-in-out infinite}
+@keyframes trophyReveal{from{opacity:0;transform:scale(.86) translateY(18px)}to{opacity:1;transform:none}}
+@keyframes trophyFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@media(max-width:560px){.score-graph-row{grid-template-columns:86px minmax(45px,1fr) 34px;gap:7px}}
+
+</style>
+</head>
+<body><div class="shell">
+<header><div class="brand"><div class="logo">UM</div><div><div class="eyebrow">MANAGEMENT SIMULATOR</div><h1>THE ULTIMATE MANAGER</h1></div></div><div class="header-right">PRINCIPLES OF MANAGEMENT<br><b>EXECUTIVE SIMULATION · 2026</b><br><button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 Sound on</button></div></header>
+<section class="hero">
+<div class="card"><span class="pill">LEAD WITH CLARITY. DECIDE WITH CONFIDENCE.</span><h2>Lead the business.<br>Shape the outcome.</h2><p>Step into the CEO's office at <b>Northstar Innovations</b>. Make decisions across ten real-world management challenges, balance competing priorities and see how management theory works in the real world.</p><button class="primary" id="startBtn">Start simulation →</button> <span class="tiny" style="margin-left:10px">~12–18 minutes · 10 decision rounds</span></div>
+<div class="card hero-stat"><div><div class="eyebrow">YOUR MISSION</div><div class="big">₹5 Cr</div><div class="muted">Annual operating budget</div></div><div><div class="tiny">Win condition</div><b>Build a profitable, productive and resilient organisation.</b><p class="tiny">Every choice has a trade-off. There is no perfect answer—only better-informed management.</p></div></div>
+</section>
+<div class="dashboard-heading"><h3>Company performance dashboard</h3><span>LIVE KPI TRACKER · UPDATED AFTER EVERY DECISION</span></div>
+<section class="dashboard" id="dashboard">
+<div class="metric"><div class="metric-top"><span>PROFITABILITY</span><span>₹</span></div><strong id="profitVal">62</strong><div class="meter"><span id="profitBar" style="width:62%"></span></div><div class="metric-foot">Financial health</div></div>
+<div class="metric"><div class="metric-top"><span>PRODUCTIVITY</span><span>↗</span></div><strong id="productVal">60</strong><div class="meter"><span id="productBar" style="width:60%"></span></div><div class="metric-foot">Operational efficiency</div></div>
+<div class="metric"><div class="metric-top"><span>EMPLOYEE MORALE</span><span>♥</span></div><strong id="moraleVal">65</strong><div class="meter"><span id="moraleBar" style="width:65%"></span></div><div class="metric-foot">People & culture</div></div>
+<div class="metric"><div class="metric-top"><span>CUSTOMER TRUST</span><span>★</span></div><strong id="trustVal">60</strong><div class="meter"><span id="trustBar" style="width:60%"></span></div><div class="metric-foot">Customer relationships</div></div>
+</section>
+<section class="analytics-panel card" aria-label="Company KPI bar chart">
+  <div class="analytics-head">
+    <div><div class="eyebrow">LIVE BUSINESS INTELLIGENCE</div><h3>Performance analytics</h3><p class="tiny">A visual comparison of your four company KPIs. Bars update after every decision.</p></div>
+    <span class="chart-chip">LIVE · 0–100 SCALE</span>
+  </div>
+  <div class="chart-legend"><span><i class="legend-dot dot-profit"></i>Financial</span><span><i class="legend-dot dot-product"></i>Operations</span><span><i class="legend-dot dot-morale"></i>People</span><span><i class="legend-dot dot-trust"></i>Customers</span></div>
+  <div id="kpiChart" class="kpi-chart">
+    <div class="chart-row"><span class="chart-label">Profitability</span><div class="chart-track"><span id="chartProfit" class="chart-bar bar-profit" style="width:62%"></span></div><b id="chartProfitVal">62</b></div>
+    <div class="chart-row"><span class="chart-label">Productivity</span><div class="chart-track"><span id="chartProduct" class="chart-bar bar-product" style="width:60%"></span></div><b id="chartProductVal">60</b></div>
+    <div class="chart-row"><span class="chart-label">Employee morale</span><div class="chart-track"><span id="chartMorale" class="chart-bar bar-morale" style="width:65%"></span></div><b id="chartMoraleVal">65</b></div>
+    <div class="chart-row"><span class="chart-label">Customer trust</span><div class="chart-track"><span id="chartTrust" class="chart-bar bar-trust" style="width:60%"></span></div><b id="chartTrustVal">60</b></div>
+  </div>
+  <div class="chart-scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+</section>
+<section class="insight-strip" aria-label="Executive overview"><div class="insight-card"><div class="label">CEO SNAPSHOT</div><strong id="snapshotTitle">Ready to lead</strong><p id="snapshotText">Your decisions will shape the future of Northstar Innovations.</p></div><div class="insight-card"><div class="label">SIMULATION PROGRESS</div><strong id="roundSnapshot">0 / 10 rounds</strong><p>Complete each challenge to unlock your executive review.</p></div><div class="insight-card"><div class="label">DECISION SCORE</div><strong id="scoreSnapshot">—</strong><p>Average quality of decisions made so far.</p></div></section>
+<div class="layout">
+<aside class="card side"><h3>Your management roadmap</h3><div id="stageList"></div><div class="brief"><b>Executive principle</b><p class="tiny">Strong management means coordinating people and resources toward shared objectives—not maximising one metric at any cost.</p></div><div class="quick-actions"><button class="secondary" id="resetBtn">↻ Restart game</button><button class="top-action" id="historyBtn">☷ Decision history</button></div></aside>
+<main class="card main" id="gamePanel"><div class="tag">WELCOME, CEO</div><h2 class="scenario-title">Welcome to the executive simulation.</h2><p class="scenario-desc">Northstar Innovations is a growing consumer technology company. The board has given you one year to improve performance while building a sustainable workplace.</p><div class="brief"><b>Player registration</b><label for="playerName" class="tiny" style="display:block;margin:0 0 7px">Enter the player name for your CEO profile and certificate</label><input id="playerName" class="player-name-input" maxlength="50" autocomplete="name" placeholder="Enter your full name"></div><div class="brief"><b>How to play</b><p class="tiny">Review each business challenge, select the response you believe is strongest, and learn from its impact. Your decisions change four company indicators. At the end, receive a management score and theory-based feedback.</p></div><div class="theory-list"><div class="theory-item"><b>01 · Plan</b><div class="tiny">Set objectives and decide how to achieve them.</div></div><div class="theory-item"><b>02 · Organise</b><div class="tiny">Structure work, authority and resources.</div></div><div class="theory-item"><b>03 · Staff</b><div class="tiny">Acquire and develop the right talent.</div></div><div class="theory-item"><b>04 · Lead</b><div class="tiny">Influence, communicate and motivate people.</div></div><div class="theory-item"><b>05 · Control</b><div class="tiny">Measure results and correct deviations.</div></div></div><div class="actions"><span class="tiny">Correct answers earn 100 points and applause; incorrect answers reveal the best answer and earn 35 learning points.</span><button class="primary" id="beginBtn">Enter CEO office →</button></div></main>
+</div>
+<footer>Educational simulation · Scores are illustrative, not financial forecasts · Built to demonstrate Principles of Management</footer>
+</div><div id="toast" role="status" aria-live="polite"></div><div id="fxLayer" aria-hidden="true"></div>
+<script>
+
+// Sound and animation engine. Audio starts only after the user's first interaction.
+let soundEnabled = true, audioCtx = null;
+function getAudio(){
+  if(!soundEnabled) return null;
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return null;
+    if(!audioCtx) audioCtx = new Ctx();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(freq=520, duration=.12, type='sine', volume=.045, endFreq=null){
+  const ctx=getAudio(); if(!ctx) return;
+  const osc=ctx.createOscillator(), gain=ctx.createGain();
+  osc.type=type; osc.frequency.setValueAtTime(freq,ctx.currentTime);
+  if(endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(30,endFreq),ctx.currentTime+duration);
+  gain.gain.setValueAtTime(.0001,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(volume,ctx.currentTime+.015);
+  gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration+.02);
+}
+function playSound(kind){
+  if(!soundEnabled) return;
+  if(kind==='start'){tone(330,.13,'triangle',.04,440);setTimeout(()=>tone(520,.2,'triangle',.04,720),100);}
+  else if(kind==='select'){tone(420,.09,'sine',.035,560);}
+  else if(kind==='success'){tone(523,.13,'sine',.045);setTimeout(()=>tone(659,.14,'sine',.045),110);setTimeout(()=>tone(784,.22,'sine',.05),220);}
+  else if(kind==='next'){tone(460,.1,'triangle',.035,620);}
+  else if(kind==='reset'){tone(440,.16,'sawtooth',.025,220);}
+  else if(kind==='final'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.24,'triangle',.045),i*115));}
+}
+
+function playApplause(){
+ if(!soundEnabled)return;
+ const ctx=getAudio();if(!ctx)return;
+ try{
+  const duration=1.1,rate=ctx.sampleRate,buffer=ctx.createBuffer(1,Math.floor(rate*duration),rate),data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length)*(.45+.55*Math.random());
+  for(let n=0;n<34;n++){
+   const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+   source.buffer=buffer;filter.type='highpass';filter.frequency.value=850+Math.random()*1700;
+   gain.gain.value=.018+Math.random()*.035;source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
+   source.start(ctx.currentTime+Math.random()*.65);
+  }
+ }catch(e){}
+}
+
+function burst(symbols=['✨','⭐','💠'],count=18){
+  const layer=document.getElementById('fxLayer'); if(!layer)return;
+  for(let i=0;i<count;i++){
+    const p=document.createElement('span');p.className='fx-particle';
+    p.textContent=symbols[i%symbols.length];
+    p.style.setProperty('--x',(42+Math.random()*16)+'vw');
+    p.style.setProperty('--y',(38+Math.random()*20)+'vh');
+    p.style.setProperty('--dx',((Math.random()-.5)*75)+'vw');
+    p.style.setProperty('--dy',((-20-Math.random()*65))+'vh');
+    p.style.setProperty('--rot',((Math.random()-.5)*500)+'deg');
+    p.style.setProperty('--size',(13+Math.random()*17)+'px');
+    layer.appendChild(p);setTimeout(()=>p.remove(),1300);
+  }
+}
+function animateMetrics(){
+  document.querySelectorAll('.metric').forEach((el,i)=>{
+    el.classList.remove('updated'); void el.offsetWidth;
+    el.classList.add('updated');setTimeout(()=>el.classList.remove('updated'),650);
+  });
+}
+function toggleSound(){
+  soundEnabled=!soundEnabled;
+  const b=document.getElementById('soundToggle');
+  if(b){b.textContent=soundEnabled?'🔊 Sound on':'🔇 Sound off';b.setAttribute('aria-pressed',String(soundEnabled));}
+  if(soundEnabled){getAudio();tone(660,.12,'sine',.04);}
+}
+
+const stages=[
+{short:"Planning",sub:"Set direction",title:"A growth target with limited resources",desc:"The board wants Northstar to grow revenue by 25% next year. However, the market is uncertain and the budget is fixed at ₹5 crore.",brief:"You must choose a direction before teams begin execution.",q:"What is your planning approach?",choices:[
+["Set a clear 15% target with quarterly milestones","A measurable, realistic target with review points balances ambition and feasibility.",[8,7,4,5],"SMART objectives and Management by Objectives (MBO): goals should be specific, measurable, achievable, relevant and time-bound. Milestones make progress visible and allow plans to adapt."],
+["Commit to 35% growth and ask teams to work harder","An ambitious stretch goal may energise some employees, but it ignores capacity and market uncertainty.",[2,-4,-5,1],"Planning requires forecasting and evaluating alternatives. A target detached from available resources can create pressure, poor-quality decisions and dysfunctional behaviour."],
+["Avoid a fixed target until the market becomes clearer","Flexibility is useful, but a lack of direction makes resource allocation and performance evaluation difficult.",[-3,-2,1,-2],"Contingency planning recognises uncertainty; it does not mean abandoning objectives. Scenario plans and trigger points preserve flexibility while maintaining direction."]
+]},
+{short:"Organising",sub:"Design the work",title:"Two departments are duplicating work",desc:"Marketing and product teams are both conducting customer research. Deadlines are slipping because ownership is unclear and managers disagree about priorities.",brief:"You need to clarify responsibilities without creating unnecessary bureaucracy.",q:"How will you organise the teams?",choices:[
+["Create a cross-functional project team with one accountable owner","Shared expertise is retained while decision rights and accountability become clear.",[6,10,5,8],"Henri Fayol's principle of unity of direction and clear authority, supported by organisational design. Cross-functional coordination reduces silos; one accountable owner prevents responsibility gaps."],
+["Move all decisions to the CEO's office","Centralisation can create consistency, but it slows decisions and overloads senior management.",[1,-5,-4,-1],"Fayol discussed centralisation as a matter of degree. The right balance depends on organisational size, urgency, employee capability and the nature of the decision."],
+["Let both departments continue independently","Autonomy may feel efficient locally, but duplicated effort and conflicting priorities are likely to continue.",[-4,-6,0,-5],"Division of work can improve specialisation, but it must be paired with coordination. Departments need aligned objectives and defined interfaces."]
+]},
+{short:"Staffing",sub:"Build capability",title:"A critical role is vacant",desc:"Northstar has lost its operations manager. A capable internal analyst could be promoted, or you could hire an experienced external candidate at a higher salary.",brief:"The decision affects cost, capability, morale and the time needed to become effective.",q:"What is your staffing decision?",choices:[
+["Promote the analyst with a structured development plan","Builds internal capability and signals career opportunity, while acknowledging a learning curve.",[4,7,9,4],"Staffing involves recruitment, selection, training and development. Internal promotion can support motivation and succession planning when paired with coaching and capability assessment."],
+["Hire the experienced external candidate","Adds immediate expertise, but costs more and may affect perceptions of internal career progression.",[2,9,-3,6],"The person-job fit principle: select against role requirements and organisational needs. External recruitment is useful when critical skills are unavailable internally."],
+["Distribute the vacant role's work across the existing team","Avoids immediate hiring cost, but increases workload and risks burnout or unclear accountability.",[5,-5,-8,-3],"Workforce planning must consider workload and capacity. Short-term cost savings can create hidden costs through errors, fatigue and turnover."]
+]},
+{short:"Leading",sub:"Motivate the team",title:"Morale drops after a difficult launch",desc:"A product launch missed its target. Employees say they received changing instructions and little feedback. The board wants a quick recovery.",brief:"Your response will shape trust, motivation and the team's willingness to take ownership.",q:"How will you lead the recovery?",choices:[
+["Hold a listening session, agree priorities and coach team leads","Combines employee voice with clear direction and practical support.",[4,8,10,8],"Participative leadership and transformational leadership: listen to employees, create shared purpose and support development. Herzberg's theory also highlights recognition, responsibility and achievement as motivators."],
+["Issue strict instructions and monitor every task personally","May create short-term clarity, but excessive control can reduce autonomy and initiative.",[1,-4,-7,0],"Autocratic leadership can be useful in emergencies requiring rapid decisions, but overuse can undermine intrinsic motivation and psychological ownership."],
+["Offer a one-time bonus and avoid discussing the launch","A reward may help, but it does not address unclear communication or root causes.",[-3,1,2,-2],"Herzberg's two-factor theory distinguishes hygiene factors from motivators. Pay matters, but lasting motivation also depends on achievement, recognition, responsibility and growth."]
+]},
+{short:"Controlling",sub:"Measure and improve",title:"Performance is below target",desc:"Quarterly results show delivery delays and rising customer complaints. Your dashboard tracks revenue, but it does not reveal where the process is failing.",brief:"Control means comparing actual performance with standards and taking corrective action.",q:"What control system will you introduce?",choices:[
+["Use a balanced scorecard with monthly corrective reviews","Tracks financial and non-financial performance, then connects gaps to accountable actions.",[8,8,5,10],"Management control cycle: set standards, measure actual performance, compare results, identify deviations and take corrective action. The Balanced Scorecard adds financial, customer, internal-process and learning perspectives."],
+["Focus only on revenue and cut underperforming costs","Simple financial controls are useful, but may hide customer and process problems that cause future losses.",[5,-3,-3,-6],"Control systems should measure the drivers of performance, not just lagging financial outcomes. Single-metric management can encourage short-term optimisation."],
+["Wait until the year-end review to assess results","Avoids frequent reporting, but delays learning and makes problems more expensive to fix.",[-5,-4,-2,-7],"Feedback control works best when information arrives in time to influence outcomes. Timely measurement enables corrective action before small deviations become major failures."]
+]}
+,
+{short:"Communicating",sub:"Align the team",title:"A major change is misunderstood",desc:"Northstar is introducing a new customer-support platform. Different teams have received different information, and employees are unsure how their work will change.",brief:"A good communication plan should be timely, consistent and two-way.",q:"What should you do first?",choices:[
+["Explain the reason for the change, invite questions and share a clear timeline","Connects the change to its purpose and gives employees a reliable place to raise concerns.",[3,6,8,8],"Management communication: clarity, consistency, feedback and listening reduce uncertainty. Two-way communication helps managers identify concerns early."],
+["Send one short announcement and expect everyone to adapt","Fast to distribute, but a one-way message may leave important questions unanswered.",[1,0,-5,-2],"Communication is not complete when a message is sent. Managers should check understanding and create feedback channels."],
+["Allow each department to explain the change differently","Local examples can help, but conflicting messages can create confusion and mistrust.",[-2,-3,-4,-5],"Coordination requires a shared core message. Managers can tailor examples while keeping key facts and expectations consistent."]
+]},
+{short:"Innovation",sub:"Encourage improvement",title:"A competitor launches a better feature",desc:"A competitor has released a feature customers are requesting. Your product team has ideas, but the current roadmap is already full.",brief:"You need to balance innovation, customer value, cost and execution capacity.",q:"How will you respond?",choices:[
+["Run a short customer discovery sprint and test a small prototype","Uses evidence and a limited experiment before committing major resources.",[6,8,4,10],"Innovation and evidence-based management: test assumptions with customers, learn quickly and scale ideas that demonstrate value."],
+["Copy the competitor's feature immediately","May close a visible gap quickly, but risks copying without understanding customer needs or implementation costs.",[-2,1,-2,2],"Strategic planning requires environmental scanning and evaluation of alternatives, not simply reacting to competitors."],
+["Ignore the request until the next annual planning cycle","Protects the current roadmap, but may allow customer needs and competitive pressure to grow.",[-4,-3,-2,-8],"Contingency planning and continuous improvement help organisations adapt when market conditions change."]
+]},
+{short:"Conflict",sub:"Resolve disagreement",title:"Two managers disagree publicly",desc:"The sales manager promises delivery dates that operations says are unrealistic. Their disagreement is affecting collaboration and customers are receiving mixed expectations.",brief:"Resolve the underlying issue while preserving working relationships.",q:"What is your best next step?",choices:[
+["Bring both managers together to review capacity, commitments and shared targets","Moves the discussion from blame to facts and creates a joint agreement.",[5,8,8,9],"Conflict management and collaborative problem-solving: surface interests, use shared evidence and agree on responsibilities and follow-up."],
+["Take the sales manager's side because revenue comes first","May protect short-term sales, but risks overpromising and damaging operational trust.",[2,-4,-5,-7],"Managers must balance organisational objectives. Optimising one department at the expense of the whole organisation creates sub-optimisation."],
+["Tell them to solve it themselves without a follow-up","Encourages autonomy, but leaves the customer-impacting disagreement unresolved.",[-2,-3,-4,-5],"Delegation works best with clear accountability and review. Managers should intervene when conflict affects shared outcomes."]
+]},
+{short:"Ethics",sub:"Protect trust",title:"A shortcut could mislead customers",desc:"A team suggests hiding a product limitation in the launch message to meet the quarterly sales target. The omission may not be obvious to customers immediately.",brief:"Short-term results should not come at the cost of honesty and long-term trust.",q:"What will you decide?",choices:[
+["Require accurate disclosure and revise the launch message","Protects customers and the organisation's credibility, even if the launch is slower.",[1,3,5,12],"Ethical management and stakeholder responsibility: transparent decisions protect trust, reduce reputational risk and support sustainable performance."],
+["Approve the message because the target is important","Could improve immediate sales, but creates customer, legal and reputational risks.",[5,1,-6,-12],"Goal achievement does not justify unethical means. Effective control includes standards of conduct, not only financial targets."],
+["Delay the launch without explaining the issue","Avoids the immediate misleading message, but fails to clarify expectations or address the behaviour.",[-2,-2,-1,1],"Ethical leadership requires clear standards, open communication and accountability so employees understand acceptable conduct."]
+]},
+{short:"Crisis response",sub:"Adapt under pressure",title:"A supplier disruption threatens delivery",desc:"A key supplier has unexpectedly paused shipments. Several customer orders may be delayed, and the team needs direction while you assess alternatives.",brief:"A crisis response should protect people and customers while restoring operations.",q:"What is your first management response?",choices:[
+["Activate a response team, assess inventory and communicate realistic updates","Creates clear ownership, uses facts and keeps customers informed while alternatives are explored.",[4,8,6,10],"Crisis management and contingency planning: establish roles, assess impact, communicate honestly and review options as new information arrives."],
+["Promise customers that all orders will arrive on time","May calm customers briefly, but unsupported promises can deepen the trust problem.",[-4,-3,-4,-10],"Planning under uncertainty requires realistic scenarios and honest communication rather than certainty that managers cannot guarantee."],
+["Wait for the supplier to resolve the issue before acting","Avoids premature decisions, but delays contingency action and customer communication.",[-6,-7,-3,-8],"Controlling and risk management require timely monitoring, escalation triggers and corrective action when performance deviates."]
+]}
+
+];
+let current=-1,stats={profit:62,product:60,morale:65,trust:60},score=0,answered=false,history=[],playerName='';
+const $=id=>document.getElementById(id);
+
+function readPlayerName(){
+  const field=$('playerName');
+  const name=(field?.value||'').trim();
+  if(!name){field?.focus();toast('Please enter the player name before starting.');return false;}
+  playerName=name.slice(0,50);
+  return true;
+}
+function certificateMarkup(overall,label){
+  const safeName=playerName.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+  return `<section class="certificate" id="certificatePrint"><div class="cert-kicker">NORTHSTAR INNOVATIONS · MANAGEMENT ACADEMY</div><div style="font-size:38px;margin:12px 0">🏆</div><h2>Certificate of Achievement</h2><p>This certificate is proudly presented to</p><div class="cert-name">${safeName||'Player'}</div><p>for successfully completing <b>The Ultimate Manager</b> business simulation and demonstrating decision-making across the core Principles of Management.</p><div class="cert-score">${overall}/100 · ${label}</div><div class="cert-footer"><span> ${date}<br><b>Date of completion</b></span><span>THE ULTIMATE MANAGER<br><b>Executive Simulation</b></span></div></section>`;
+}
+function downloadCertificate(overall,label){
+  const htmlDoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certificate - The Ultimate Manager</title><style>body{margin:0;padding:30px;background:#f1eee6;font-family:Arial,sans-serif}.certificate{max-width:900px;margin:30px auto;text-align:center;background:linear-gradient(145deg,#f9f4e7,#fffdf7);color:#17283c;border:8px double #b9954b;padding:55px 35px}.cert-kicker{letter-spacing:4px;color:#8b6b2f;font-weight:bold;font-size:12px}.certificate h1{font:42px Georgia,serif;color:#263b54}.cert-name{font: bold 38px Georgia,serif;color:#9a742f;border-bottom:1px solid #c6ad7b;display:inline-block;padding:10px 30px}.score{font-size:25px;color:#8b6b2f;font-weight:bold}.footer{display:flex;justify-content:space-around;margin-top:40px;color:#52647a;font-size:12px}@media print{body{background:white;padding:0}.certificate{margin:0;min-height:80vh;display:flex;flex-direction:column;justify-content:center}}</style></head><body><main class="certificate"><div class="cert-kicker">NORTHSTAR INNOVATIONS · MANAGEMENT ACADEMY</div><div style="font-size:42px;margin:18px">🏆</div><h1>Certificate of Achievement</h1><p>This certificate is proudly presented to</p><div class="cert-name">${playerName.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</div><p>for successfully completing <b>The Ultimate Manager</b> business simulation and demonstrating decision-making across the core Principles of Management.</p><div class="score">${overall}/100 · ${label}</div><div class="footer"><span>${new Date().toLocaleDateString()}<br><b>Date of completion</b></span><span>THE ULTIMATE MANAGER<br><b>Executive Simulation</b></span></div></main><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`;
+  const blob=new Blob([htmlDoc],{type:'text/html'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Ultimate-Manager-Certificate.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function renderStats(){
+  const metrics=[['profit','profitVal','profitBar','chartProfit','chartProfitVal'],['product','productVal','productBar','chartProduct','chartProductVal'],['morale','moraleVal','moraleBar','chartMorale','chartMoraleVal'],['trust','trustVal','trustBar','chartTrust','chartTrustVal']];
+  metrics.forEach(([k,v,b,chart,chartVal])=>{
+    $(v).textContent=stats[k];$(b).style.width=stats[k]+'%';
+    if($(chart))$(chart).style.width=stats[k]+'%';
+    if($(chartVal))$(chartVal).textContent=stats[k];
+  });
+}
+
+function toast(message){const el=$('toast');el.textContent=message;el.style.display='block';el.classList.remove('toast-show');void el.offsetWidth;el.classList.add('toast-show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>el.style.display='none',2600);}
+function renderOverview(){
+ const done=history.length,avg=done?Math.round(score/done):0;
+ $('roundSnapshot').textContent=done+' / '+stages.length+' rounds';
+ $('scoreSnapshot').textContent=done?avg+'/100':'—';
+ const health=Math.round((stats.profit+stats.product+stats.morale+stats.trust)/4);
+ $('snapshotTitle').textContent=done?(health>=75?'Business is thriving':health>=55?'Business is stable':'Attention required'):'Ready to lead';
+ $('snapshotText').textContent=done?'Company health is '+health+'/100. Keep balancing results, people and customer trust.':'Your decisions will shape the future of Northstar Innovations.';
+}
+function showHistory(){
+ const rows=history.map((h,i)=>`<div class="history-row"><div class="history-num">${i+1}</div><div><b>${stages[i].short}: ${h.choice}</b><p>${stages[i].title}</p></div><div class="quality">${h.quality}/100</div></div>`).join('');
+ $('gamePanel').innerHTML=`<div class="tag">CEO CONTROL CENTRE</div><h2 class="scenario-title">Decision history</h2><p class="scenario-desc">Review the choices you have made and the management principles behind them.</p>${rows?`<div class="history-list">${rows}</div>`:'<div class="brief"><b>No decisions yet</b><p class="tiny">Start the simulation to build your decision history.</p></div>'}<div class="actions"><button class="secondary" id="historyBack">← Return to simulation</button><button class="primary" id="historyRestart">Restart game</button></div>`;
+ $('historyBack').onclick=()=>current<0?welcome():renderRound();$('historyRestart').onclick=start;
+}
+function welcome(){
+ $('gamePanel').innerHTML=`<div class="tag">WELCOME, CEO</div><h2 class="scenario-title">Welcome to the executive simulation.</h2><p class="scenario-desc">Northstar Innovations is a growing consumer technology company. The board has given you one year to improve performance while building a sustainable workplace.</p><div class="brief"><b>How to play</b><p class="tiny">Review each business challenge, select the response you believe is strongest, and learn from its impact. Your decisions change four company indicators. At the end, receive a management score and theory-based feedback.</p></div><div class="theory-list"><div class="theory-item"><b>01 · Plan</b><div class="tiny">Set objectives and decide how to achieve them.</div></div><div class="theory-item"><b>02 · Organise</b><div class="tiny">Structure work, authority and resources.</div></div><div class="theory-item"><b>03 · Staff</b><div class="tiny">Acquire and develop the right talent.</div></div><div class="theory-item"><b>04 · Lead</b><div class="tiny">Influence, communicate and motivate people.</div></div><div class="theory-item"><b>05 · Control</b><div class="tiny">Measure results and correct deviations.</div></div></div><div class="actions"><span class="tiny">Correct answers earn 100 points and applause; incorrect answers reveal the best answer and earn 35 learning points.</span><button class="primary" id="beginBtn">Enter CEO office →</button></div>`;
+ $('beginBtn').onclick=start;
+}
+function renderStages(){ $('stageList').innerHTML=stages.map((s,i)=>`<div class="stage ${i===current?'active':''} ${i<history.length?'done':''}"><div class="num">${i<history.length?'✓':String(i+1).padStart(2,'0')}</div><div><b>${s.short}</b><small>${s.sub}</small></div></div>`).join('')+`<div class="stage ${current>=stages.length?'active':''}"><div class="num">★</div><div><b>Final review</b><small>CEO scorecard</small></div></div>`;}
+function start(){if(!readPlayerName())return;playSound('start');burst(['🚀','✨','⭐'],22);current=0;stats={profit:62,product:60,morale:65,trust:60};score=0;history=[];renderStats();renderStages();renderRound();toast('Welcome to the CEO office. Your simulation begins now.');}
+function renderRound(){playSound('next');answered=false;renderStages();const s=stages[current];$('gamePanel').innerHTML=`<div class="game-enter"><div class="tag">ROUND ${current+1} OF ${stages.length} · ${s.short.toUpperCase()}</div><div class="progress-wrap"><div class="progress-label"><span>Simulation progress</span><b>${Math.round((current/stages.length)*100)}%</b></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((current/stages.length)*100)}"><div class="progress-fill" style="width:${Math.round((current/stages.length)*100)}%"></div></div></div><div class="round-meta"><span>📅 Year 1 · Quarter ${current+1}</span><span>🎯 Strategic decision</span><span>⏱ 1–2 min</span></div><h2 class="scenario-title">${s.title}</h2><p class="scenario-desc">${s.desc}</p><div class="problem-card"><p>${s.desc}</p><p class="tiny" style="margin-top:8px">${s.brief}</p></div><h3>${s.q}</h3><p class="tiny">Select one option. Your choice will immediately update the company dashboard.</p><div class="choices">${s.choices.map((c,i)=>`<button class="choice" data-choice="${i}"><strong>${String.fromCharCode(65+i)}. ${c[0]}</strong><span>${c[1]}</span></button>`).join('')}</div><div id="feedback"></div><div class="actions"><span class="tiny">Question ${current+1}/${stages.length} · Choose carefully</span><button class="primary hidden" id="nextBtn">${current===stages.length-1?'View executive scorecard':'Next management stage →'}</button></div></div>`;
+document.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.choice)));$('nextBtn').addEventListener('click',()=>{current++;if(current<stages.length)renderRound();else renderFinal();});}
+function choose(i){
+ if(answered)return;
+ answered=true;
+ const s=stages[current],c=s.choices[i],d=c[2],isCorrect=(i===0),quality=isCorrect?100:35;
+ ['profit','product','morale','trust'].forEach((k,j)=>stats[k]=Math.max(0,Math.min(100,stats[k]+d[j])));
+ score+=quality;
+ history.push({choice:c[0],quality,theory:c[3],correct:isCorrect,correctAnswer:s.choices[0][0]});
+ renderStats();animateMetrics();
+ document.querySelectorAll('[data-choice]').forEach((b,index)=>{
+   b.disabled=true;
+   if(index===0)b.classList.add('correct-answer');
+   else if(index===i&&!isCorrect)b.classList.add('wrong-answer');
+ });
+ if(isCorrect){playSound('success');playApplause();burst(['👏','✨','🏆','⭐'],30);toast('Correct answer! +100 points');}
+ else{playSound('select');toast('Best answer revealed. +35 learning points');}
+ $('feedback').innerHTML=`<div class="answer-banner ${isCorrect?'correct':'incorrect'}">${isCorrect?'🎉 CORRECT ANSWER! EXCELLENT WORK — 100 / 100':'📘 NOT QUITE — THE BEST ANSWER IS OPTION A'}</div><div class="feedback"><h4>${isCorrect?'👏 Applause! You earned full marks.':'Correct answer: '+s.choices[0][0]}</h4><p>${c[1]}</p><p><b>Why the best answer works:</b> ${s.choices[0][1]}</p><div class="theory"><b>Principle of Management:</b> ${s.choices[0][3]}</div><p class="tiny">Your score for this round: <b>${quality}/100</b></p></div>`;
+ $('nextBtn').classList.remove('hidden');
+}
+function renderFinal(){playSound('final');burst(['🏆','🎉','⭐','✨'],34);renderStages();const avg=Math.round(score/stages.length),health=Math.round((stats.profit+stats.product+stats.morale+stats.trust)/4),overall=Math.round(avg*.8+health*.2);let label=overall>=85?'Exceptional strategic manager':overall>=75?'Effective manager':overall>=65?'Developing manager':'Manager with improvement priorities';$('gamePanel').innerHTML=`<div class="tag">SIMULATION COMPLETE · CEO SCORECARD</div><h2 class="scenario-title">Executive performance review</h2><p class="scenario-desc">You have completed all ten management challenges. Here is how Northstar performed under your leadership.</p><div class="result-grid"><div class="result-box"><span class="tiny">OVERALL SCORE</span><strong class="score-ring">${overall}/100</strong><span class="tiny">${label}</span></div><div class="result-box"><span class="tiny">DECISION QUALITY</span><strong>${avg}/100</strong><span class="tiny">Average decision score</span></div><div class="result-box"><span class="tiny">COMPANY HEALTH</span><strong>${health}/100</strong><span class="tiny">Average KPI score</span></div></div><div class="trophy-stage"><div class="trophy-icon">🏆</div><h2 style="margin:4px 0 6px">CEO CHAMPION</h2><p class="tiny">Congratulations, ${playerName}! You completed all 10 management challenges.</p></div><h3 style="margin-top:20px">Your round-by-round score graph</h3><div class="score-graph">${history.map((h,i)=>`<div class="score-graph-row"><span>${stages[i].short}</span><div class="score-graph-track"><span class="score-graph-fill" style="--bar-width:${h.quality}%;width:${h.quality}%"></span></div><b>${h.quality}</b></div>`).join('')}</div><h3>Company performance</h3><div class="result-grid">${[['Profitability',stats.profit],['Productivity',stats.product],['Employee morale',stats.morale],['Customer trust',stats.trust]].map(([n,v])=>`<div class="result-box"><span class="tiny">${n.toUpperCase()}</span><strong>${v}/100</strong><div class="meter"><span style="width:${v}%"></span></div></div>`).join('')}</div>${certificateMarkup(overall,label)}<div class="actions"><button class="primary" id="certificateBtn">🏅 Download certificate</button><button class="secondary" id="printCertificateBtn">🖨 Print certificate</button></div><h3>Leadership achievements</h3><div class="achievement-grid">${[['🏆','Strategic thinker','Completed all 10 management challenges.'],[stats.trust>=75?'🌟':'🤝','Trust builder',stats.trust>=75?'Built strong customer trust.':'Keep prioritising customer confidence.'],[stats.morale>=75?'💚':'👥','People leader',stats.morale>=75?'Created a positive employee environment.':'There is room to strengthen employee morale.'],[health>=75?'🚀':'📈','Business performer',health>=75?'Maintained strong overall company health.':'Focus on balanced company performance.']].map(a=>`<div class="achievement"><div class="emoji">${a[0]}</div><b>${a[1]}</b><p>${a[2]}</p></div>`).join('')}</div><h3>Management theory: what you applied</h3><div class="theory-list">${history.map((h,i)=>`<div class="theory-item"><b>${i+1}. ${stages[i].short}</b><p class="tiny">${h.theory}</p><span class="tiny">Decision quality: ${h.quality}/100</span></div>`).join('')}</div><div class="brief"><b>Reflection question</b><p class="tiny">Which decision would you change if you played again, and which company indicator would you prioritise? Explain the trade-off using the relevant management theory.</p></div><div class="actions"><button class="secondary" id="reviewBtn">Review key theories</button><button class="secondary" id="exportBtn">↓ Export report</button><button class="primary" id="againBtn">↻ Play again</button></div>`;$('againBtn').onclick=start;$('reviewBtn').onclick=showTheory;$('exportBtn').onclick=exportReport;$('certificateBtn').onclick=()=>downloadCertificate(overall,label);$('printCertificateBtn').onclick=()=>window.print();}
+
+function exportReport(){
+ const lines=['THE ULTIMATE MANAGER - CEO PERFORMANCE REPORT','Northstar Innovations','',...['Profitability: '+stats.profit+'/100','Productivity: '+stats.product+'/100','Employee morale: '+stats.morale+'/100','Customer trust: '+stats.trust+'/100','','Decision quality and company KPI scores are illustrative simulation metrics.','',...history.map((h,i)=>(i+1)+'. '+stages[i].short+' | '+h.choice+' | Decision quality '+h.quality+'/100')]];
+ const blob=new Blob([lines.join('\n')],{type:'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='northstar-ceo-report.txt';a.click();URL.revokeObjectURL(url);toast('Your CEO report has been exported.');
+}
+function showTheory(){$('gamePanel').innerHTML=`<div class="tag">LEARNING SUMMARY</div><h2 class="scenario-title">The management toolkit</h2><p class="scenario-desc">The game demonstrates how the core functions work together as one continuous management process.</p><div class="theory-list">${[
+['Planning','Fayol: forecasting and planning. SMART goals and MBO translate organisational purpose into measurable objectives.'],
+['Organising','Fayol: division of work, authority and unity of direction. Structure clarifies roles and coordinates interdependent teams.'],
+['Staffing','Recruitment, selection, training, development and succession planning ensure people and roles fit organisational needs.'],
+['Leading','Leadership styles shape direction and participation. Herzberg distinguishes hygiene factors from motivators; recognition and responsibility can support engagement.'],
+['Controlling','Set standards → measure performance → compare → diagnose deviations → correct. Balanced Scorecard broadens performance beyond financial results.']
+].map(([a,b])=>`<div class="theory-item"><b>${a}</b><p class="tiny">${b}</p></div>`).join('')}</div><div class="brief"><b>Big idea</b><p class="tiny">Planning sets the destination, organising creates the structure, staffing supplies capability, leading mobilises people and controlling checks whether the organisation is on course. Managers continually move between these functions.</p></div><div class="actions"><button class="secondary" id="backBtn">← Back to scorecard</button><button class="primary" id="againBtn">Play again</button></div>`;$('backBtn').onclick=renderFinal;$('againBtn').onclick=start;}
+$('soundToggle').onclick=toggleSound;$('startBtn').onclick=()=>{ $('gamePanel').scrollIntoView({behavior:'smooth'});start();};$('beginBtn').onclick=start;$('historyBtn').onclick=showHistory;$('resetBtn').onclick=()=>{playSound('reset');current=-1;stats={profit:62,product:60,morale:65,trust:60};score=0;history=[];renderStats();renderStages();$('gamePanel').innerHTML=`<div class="tag">WELCOME, CEO</div><h2 class="scenario-title">Ready to lead Northstar?</h2><p class="scenario-desc">Your simulation has been reset. Enter your player name to begin.</p><label for="playerName" class="tiny">Player name</label><input id="playerName" class="player-name-input" maxlength="50" placeholder="Enter your full name" value=""><button class="primary" id="beginBtn">Enter CEO office →</button>`;$('beginBtn').onclick=start;};
+renderStats();renderStages();
+</script></body></html>
